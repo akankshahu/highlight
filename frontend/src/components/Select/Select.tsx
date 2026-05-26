@@ -1,83 +1,61 @@
-import { colors } from '@highlight-run/ui/colors'
-import { IconSolidCheveronDown } from '@highlight-run/ui/components'
-import {
-	// eslint-disable-next-line no-restricted-imports
-	Select as AntDesignSelect,
-	SelectProps as AntDesignSelectProps,
-} from 'antd'
-import clsx from 'clsx'
 import React from 'react'
+import { Select as HRSelect } from '@highlight-run/ui/components'
+import clsx from 'clsx'
 
 import styles from './Select.module.css'
 
-const { Option } = AntDesignSelect
-
 export interface OptionType {
-	value: string
-	displayValue: React.ReactNode
-	disabled?: boolean
-	id: string
-	dropDownIcon?: React.ReactNode
+  value: string
+  displayValue: React.ReactNode
+  disabled?: boolean
+  id: string
+  dropDownIcon?: React.ReactNode
 }
 
-type Props = Omit<AntDesignSelectProps, 'options'> & {
-	options?: OptionType[]
-	dropdownClassName?: string
+type Props = {
+  options?: OptionType[] | string[]
+  className?: string
+  placeholder?: string
+  value?: any
+  onChange?: (v: any) => void
+  onValueChange?: (v: any) => void
+  loading?: boolean
+  disabled?: boolean
+  creatable?: boolean
+  filterable?: boolean
+  displayMode?: string
 }
 
-const Select = ({
-	options,
-	className,
-	dropdownClassName,
-	children,
-	defaultActiveFirstOption = false,
-	...props
-}: Props) => {
-	return (
-		<AntDesignSelect
-			// @ts-ignore
-			autoComplete="dontshow"
-			{...props}
-			disabled={props.loading || props.disabled}
-			className={clsx(styles.select, className)}
-			menuItemSelectedIcon={null}
-			defaultActiveFirstOption={defaultActiveFirstOption}
-			dropdownClassName={clsx(dropdownClassName, styles.dropdown)}
-			suffixIcon={
-				props.loading ? undefined : (
-					<IconSolidCheveronDown color={colors.n9} />
-				)
-			}
-		>
-			{options?.map(
-				({ displayValue, value, disabled, id, dropDownIcon }) => {
-					let display = displayValue
-					if (!!dropDownIcon) {
-						display = (
-							<div className={styles.dropdownIcon}>
-								{displayValue}{' '}
-								<div className={styles.icon}>
-									{dropDownIcon}
-								</div>
-							</div>
-						)
-					}
+const Select: React.FC<Props> = ({
+  options,
+  className,
+  value,
+  onChange,
+  onValueChange,
+  ...props
+}) => {
+  const opts = (options || []) as any[]
+  const mappedOptions = opts.map((o) => {
+	if (typeof o === 'string') return { id: o, value: o, name: o }
+	return { id: o.id || o.value, value: o.value, name: o.displayValue }
+  })
 
-					return (
-						<Option
-							key={id}
-							value={value}
-							disabled={disabled}
-							label={displayValue}
-						>
-							{display}
-						</Option>
-					)
-				},
-			)}
-			{children}
-		</AntDesignSelect>
-	)
+  const handleValueChange = (v: any) => {
+	if (onValueChange) onValueChange(v)
+	if (onChange) onChange(v)
+  }
+
+  return (
+	<div className={clsx(styles.select, className)}>
+	  {/* @ts-expect-error - wrapper loosened types */}
+	  <HRSelect
+		{...props}
+		options={mappedOptions}
+		value={value}
+		onValueChange={handleValueChange}
+	  />
+	</div>
+  )
 }
 
 export default Select
